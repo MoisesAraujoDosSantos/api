@@ -1,0 +1,21 @@
+{
+    "name": "ipeweb/anime_api",
+    "description": "\"backend do projeto da api de anime\"",
+    "type": "project",
+    "require": {
+        "phpunit/phpunit": "^12.4",
+        "moises/query-biulder": "^1.0"
+    },
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Ipeweb\\App\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Moises Araujo dos Santos",
+            "email": "moisesaraujodossantos10@gmail.com"
+        }
+    ]
+}

@@ -1,0 +1,5 @@
+RewriteEngine On
+
+RewriteCond %{Request_Filename} !-d
+RewriteCond %{Request_Filename} !-f
+RewriteRule ^(.*)$ index.php?q=$1 [QSA]
