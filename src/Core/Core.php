@@ -10,7 +10,7 @@ class Core
 
     public static function dispatch(array $routes)
     {
-        $prefixController = 'Ipeweb\\App\\Controllers\\';
+        $prefixController = 'App\\Controllers\\';
         
         $routeFound = false;
         
@@ -42,18 +42,19 @@ class Core
                 return;
             }
 
-            [$controller, $action] = explode("@",$route['action']);
-
+            [$controller, $action] = explode("@", $route['action']);
             $controller = $prefixController . $controller;
             $extendController = new $controller();
             $extendController->$action(new Request, new Response, $matches);
+            return;
            }
            
-        if(!$routeFound){
+        }
+
+        if (!$routeFound) {
             $controller = $prefixController . 'NotFoundController';
             $extendController = new $controller();
             $extendController->index(new Request, new Response);
-        }
         }
     }
 }

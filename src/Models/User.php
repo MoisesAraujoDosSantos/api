@@ -13,20 +13,22 @@ class User extends Database {
     public static function save(array $data) 
     {
         $pdo = self::connection();
+        
 
         $select = new SelectQuery();
         $select->select(['*'])
-               ->from('users')
+               ->from('app_user')
                ->where(['email' => $data['email']], "=");
         $stmt = $select->execute($pdo);
         $user = $stmt->fetch(\PDO::FETCH_ASSOC);
 
         if ($user) {
-            throw new Exception ("Email já cadastrado no banco!");
+            throw new Exception ("Email already registered in the database!");
         }
 
         $insert = new InsertQuery();
-        $insert->insert('users', ["name", "email", "password"])->values($data);
+        $insert->insert('app_user', ["name", "email", "hash_password"])
+               ->values([$data['name'], $data['email'], $data['password']]);
         $insert->execute($pdo);
 
         return $pdo->lastInsertId() > 0 ? true : false;
@@ -34,18 +36,20 @@ class User extends Database {
 
     public static function authentication(array $data)
     {
+
         $pdo = self::connection();
         $select = new SelectQuery();
-        $select->select(['*'])->from('users')
+        $select->select(['*'])->from('app_user')
                ->where(['email' => $data['email']], "=");
         $stmt = $select->execute($pdo);
         
         if($stmt->rowCount() > 1) {
+            
             return false;
         }
         $user = $stmt->fetch(\PDO::FETCH_ASSOC);
 
-        if(!password_verify($data['password'], $user['password'])) {
+        if(!password_verify($data['password'], $user['hash_password'])) {
             return false;
         }
         return [
@@ -59,7 +63,7 @@ class User extends Database {
     {
         $pdo = self::connection();
         $select = new SelectQuery();
-        $select->select(['*'])->from('users')
+        $select->select(['*'])->from('app_user')
                ->where(['id' => $id], "=");
         $stmt = $select->execute($pdo);
 
@@ -70,7 +74,7 @@ class User extends Database {
     {
         $pdo = self::connection();
         $update = new UpdateQuery();
-        $update->update('users')->set(['name' => $data['name']], ['id' => $id], ["="]);
+        $update->update('app_user')->set(['name' => $data['name']], ['id' => $id], ["="]);
        $stmt = $update->execute($pdo);
 
         return $stmt->rowCount() > 0 ? true : false;
@@ -83,19 +87,19 @@ class User extends Database {
         try{
         //verifica se o usuario existe
         $select = new SelectQuery();
-        $select->select(['*'])->from('users')
+        $select->select(['*'])->from('app_user')
                ->where(['id' => $id], "=");
         $stmt = $select->execute($pdo);
         $user = $stmt->fetch(\PDO::FETCH_ASSOC);
 
         $update = new UpdateQuery();
-        $update->update('users')
+        $update->update('app_user')
         ->set(['deleted_at' => date('Y-m-d H:i:s'), 'is_active' => false ], ['id' => $id], ["="]);
         $stmt = $update->execute($pdo);
 
         $pdo->commit();
 
-        return ['message' => 'Usuário deletado com sucesso!'];
+        return ['message' => 'User deleted successfully!'];
         } catch(Exception $e){
             $pdo->rollBack();
             return ['error' => $e->getMessage()];

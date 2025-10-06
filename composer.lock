@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "moises/query-biulder",
-            "version": "v1.0.2",
+            "version": "v1.0.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/MoisesAraujoDosSantos/queryBiulder.git",
-                "reference": "c127d83fdfba6630c0cc7f703d76916468492dcc"
+                "reference": "f24c86534e2d37c54e8d6c393cbfcfe8a5a49187"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/MoisesAraujoDosSantos/queryBiulder/zipball/c127d83fdfba6630c0cc7f703d76916468492dcc",
-                "reference": "c127d83fdfba6630c0cc7f703d76916468492dcc",
+                "url": "https://api.github.com/repos/MoisesAraujoDosSantos/queryBiulder/zipball/f24c86534e2d37c54e8d6c393cbfcfe8a5a49187",
+                "reference": "f24c86534e2d37c54e8d6c393cbfcfe8a5a49187",
                 "shasum": ""
             },
             "type": "library",
@@ -38,9 +38,9 @@
             ],
             "support": {
                 "issues": "https://github.com/MoisesAraujoDosSantos/queryBiulder/issues",
-                "source": "https://github.com/MoisesAraujoDosSantos/queryBiulder/tree/v1.0.2"
+                "source": "https://github.com/MoisesAraujoDosSantos/queryBiulder/tree/v1.0.4"
             },
-            "time": "2025-10-05T12:23:46+00:00"
+            "time": "2025-10-06T18:51:27+00:00"
         },
         {
             "name": "myclabs/deep-copy",
@@ -1720,10 +1720,10 @@
     "packages-dev": [],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": [],
     "prefer-stable": false,
     "prefer-lowest": false,
-    "platform": {},
-    "platform-dev": {},
+    "platform": [],
+    "platform-dev": [],
     "plugin-api-version": "2.6.0"
 }

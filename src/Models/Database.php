@@ -4,9 +4,9 @@ namespace App\Models;
 
 class Database {
 
-    public function connection()
+    public static function connection()
     {
-        $pdo = new \Pdo('conexao');
+        $pdo = new \Pdo("pgsql:host=localhost;port=5432;dbname=anime_database","postgres","@postgres");
 
         return $pdo;
     }
