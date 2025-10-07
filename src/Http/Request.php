@@ -18,16 +18,24 @@ class Request {
         return $data;
     }
     public static function authorization(){
-        $authorization = getallheaders();
-
-        if(!isset($authorization['Authorization']))
-            return ['error' => 'Sorry, no authorization header provider'];
     
-        $authorizationPartials = explode(' ', $authorization['Authorization']);
+        $headers = array_change_key_case(getallheaders(), CASE_LOWER);
+        
+        if (isset($headers['authorization'])) {
+            $authorizationPartials = explode(' ', $headers['authorization']);
 
-        if(count($authorizationPartials) !== 2) 
-            return ['error' => 'Please, provide a valid authorization header'];
+            if (count($authorizationPartials) !== 2) {
+                return ['error' => 'Please, provide a valid authorization header'];
+            }
 
-        return $authorizationPartials[1] ?? '';
+            return $authorizationPartials[1] ?? '';
+        }
+
+       
+        if (isset($_COOKIE['my-cookie2']) && !empty($_COOKIE['my-cookie2'])) {
+            return $_COOKIE['my-cookie2'];
+        }
+
+        return ['error' => 'Sorry, no authorization header provided'];
     }
 }

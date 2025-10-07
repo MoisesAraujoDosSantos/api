@@ -7,16 +7,17 @@ class JWT {
 
     public static function generate(array $data = [])
     {
+       
         $header = json_encode(['type' => 'JWT', 'alg' => 'H256']);
         $payload = json_encode($data);
 
         $base64UrlHeader = self::base64url_encode($header);
         $base64UrlPayload = self::base64url_encode($payload);
+        
 
         $signature = self::signature($base64UrlHeader, $base64UrlPayload);
-
-        $jwt = $header . "." . $payload . "." . $signature;
-
+        
+        $jwt = $base64UrlHeader . "." . $base64UrlPayload . "." . $signature;
         return $jwt;
     }
 
@@ -28,7 +29,7 @@ class JWT {
         
         [$header, $payload, $signature] = $tokenPartials;
 
-        if($signature !== self::signature($header,$payload)) 
+        if(hash_equals($signature, self::signature($header,$payload)) === false)
             return false;
 
         return self::base64url_decode($payload);

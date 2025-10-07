@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Exceptions\AlreadyExistsException;
 use App\Models\Database;
+use App\Utils\HashPassword;
 use Exception;
 use Moises\QueryBiulder\InsertQuery;
 use Moises\QueryBiulder\SelectQuery;
@@ -23,13 +25,17 @@ class User extends Database {
         $user = $stmt->fetch(\PDO::FETCH_ASSOC);
 
         if ($user) {
-            throw new Exception ("Email already registered in the database!");
+            throw new AlreadyExistsException("Email already registered in the database!");
         }
 
         $insert = new InsertQuery();
         $insert->insert('app_user', ["name", "email", "hash_password"])
                ->values([$data['name'], $data['email'], $data['password']]);
         $insert->execute($pdo);
+        $id = $pdo->lastInsertId();
+        
+        $update = new UpdateQuery();
+        $update->update('app_user')->set(['is_active'=> true],['id_user' => $id], ["="]);
 
         return $pdo->lastInsertId() > 0 ? true : false;
     }
@@ -49,13 +55,15 @@ class User extends Database {
         }
         $user = $stmt->fetch(\PDO::FETCH_ASSOC);
 
-        if(!password_verify($data['password'], $user['hash_password'])) {
+        if(!HashPassword::verifyHash($data['password'], $user['hash_password'])) {
             return false;
         }
         return [
-            "id" => $user['id'],
+            //o nome vindo do banco é o mesmo do que esta em $user[]
+            "id" => $user['id_user'],
             "name" => $user['name'],
-            "email" => $user['email']
+            "email" => $user['email'],
+            "is_admin" => $user['is_admin'],
         ];  
     }
 
@@ -63,18 +71,39 @@ class User extends Database {
     {
         $pdo = self::connection();
         $select = new SelectQuery();
-        $select->select(['*'])->from('app_user')
-               ->where(['id' => $id], "=");
+        $select->select(['name','email'])->from('app_user')
+               ->where(['id_user' => $id], "=");
         $stmt = $select->execute($pdo);
 
         return $stmt->fetch(\PDO::FETCH_ASSOC);
+    }
+
+    public static function findAll(int|string $id)
+    {
+        $pdo = self::connection();
+        $select = new SelectQuery();
+        $select->select(['*'])->from('app_user')
+               ->where(['id_user' => $id], "=");
+
+        $stmt = $select->execute($pdo);
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
     public static function update(int|string $id, array $data)
     {
         $pdo = self::connection();
         $update = new UpdateQuery();
-        $update->update('app_user')->set(['name' => $data['name']], ['id' => $id], ["="]);
+
+        $fieldsToUpdate = [];
+        
+        foreach ($data as $key => $value) {
+            if ($value !== '' && $value !== null) {
+                $fieldsToUpdate[$key] = $value;
+            }
+        }
+        // var_dump($fieldsToUpdate);
+        $update->update('app_user')->set($fieldsToUpdate, ['id_user' => $id], ["="]);
        $stmt = $update->execute($pdo);
 
         return $stmt->rowCount() > 0 ? true : false;
@@ -82,21 +111,24 @@ class User extends Database {
 
     public static function delete(int|string $id)
     {
+        
         $pdo = self::connection();
         $pdo->beginTransaction();
         try{
         //verifica se o usuario existe
         $select = new SelectQuery();
         $select->select(['*'])->from('app_user')
-               ->where(['id' => $id], "=");
+               ->where(['id_user' => $id], "=");
         $stmt = $select->execute($pdo);
-        $user = $stmt->fetch(\PDO::FETCH_ASSOC);
 
+        $user = $stmt->fetch(\PDO::FETCH_ASSOC);
         $update = new UpdateQuery();
         $update->update('app_user')
-        ->set(['deleted_at' => date('Y-m-d H:i:s'), 'is_active' => false ], ['id' => $id], ["="]);
+        ->set(['cancelled_at' => date('Y-m-d H:i:s'), 'is_active' => false ], ['id_user' => $id], ["="]);
+        var_dump($update->toSql());
         $stmt = $update->execute($pdo);
-
+        
+        
         $pdo->commit();
 
         return ['message' => 'User deleted successfully!'];

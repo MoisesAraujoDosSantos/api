@@ -35,7 +35,6 @@ class UserController
 
         $userService = UserService::auth($body);
         
-
         if (isset($userService['error']) || $userService === null) {
             return $response::json([
                 'error' => true,
@@ -46,24 +45,23 @@ class UserController
         
 
         // enviar o cookie com o jwt
-        // setcookie(
-        //     'my-cookie2',
-        //     $userService,
-        //     [
-
-        //         'expires' => strtotime('+1 day'),
-        //         'path' => '/',
-        //         'domain' => '',
-        //         'secure' => false,
-        //         'httponly' => true,
-        //         'samesite' => 'Lax'
-        //     ]
-        // );
-        //olhar por que o jwt esta errado, naverdade ta certo mas nao ta em base64
+        setcookie(
+            'my-cookie2',
+            $userService,
+            [
+                'expires' => strtotime('+1 day'),
+                'path' => '/',
+                'domain' => '',
+                'secure' => false,
+                'httponly' => true,
+                'samesite' => 'Lax'
+            ]
+        );
+        
         $response::json([
             'error' => false,
             'success' => true,
-            'jwt' => $userService //cookie
+            'jwt' => $userService 
         ], 200);
 
         return;
@@ -100,7 +98,7 @@ class UserController
         $response::json([
             'error' => false,
             'success' => true,
-            'jwt' => $safeUserInfo
+            'user_info' => $safeUserInfo
         ], 200);
         return;
     }
@@ -132,6 +130,7 @@ class UserController
     public function remove(Request $request, Response $response)
     {
         //pensar em como pegar o id do jwt
+        
 
         $authorization = $request::authorization();
 

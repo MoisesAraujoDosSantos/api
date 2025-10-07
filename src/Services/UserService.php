@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Http\JWT;
 use App\Utils\Validator;
 use App\Models\User;
+use App\Utils\HashPassword;
 
 class UserService
 {
@@ -18,11 +19,7 @@ class UserService
                 'password' =>   $data['password']  ?? ''
             ]);
 
-            $fields['password'] = password_hash($fields['password'], PASSWORD_ARGON2ID, [
-                'memory_cost' => 1 << 16, // posso mudar depois
-                'time_cost' => 4,
-                'threads' => 2
-            ]);
+            $fields['password'] = HashPassword::createHash($fields['password']);
 
             $user = User::save($fields);
 
@@ -36,6 +33,13 @@ class UserService
             if ($e->errorInfo[0] === '08006') return ['error' => "Sorry, we could not connect to the database"];
 
             return ['error' => $e->errorInfo];
+        } catch (\App\Exceptions\AlreadyExistsException $e) {
+            http_response_code($e->statusHttp());
+            echo json_encode([
+                'error' => true,
+                'message' => $e->getMessage()
+            ]);
+            exit; 
         } catch (\Exception $e) {
             return ['error' => $e->getMessage()];
         }
@@ -47,8 +51,10 @@ class UserService
         try {
             $fields = Validator::validate([
                 'email'   =>   $data['email']     ?? '',
-                'password' =>   $data['password']  ?? ''
+                'password' =>   $data['password']  ?? '',
+                'is_admin' =>   $data['is_admin']  ?? false
             ]);
+
 
             $user = User::authentication($fields);
 
@@ -58,7 +64,7 @@ class UserService
         } catch (\PDOException $e) {
             //depois criar uma classe para pegar os erros
             if ($e->errorInfo[0] === '08006') return ['error' => "Sorry, we could not connect to the database"];
-            
+
             return ['error' => $e->errorInfo];
         } catch (\Exception $e) {
             return ['error' => $e->getMessage()];
@@ -105,7 +111,10 @@ class UserService
 
             $fields = Validator::validate([
                 'name' => $data['name'] ?? '',
+                'email' => $data['email'] ?? '',
+                'hash_password' => HashPassword::createHash($data['password']) ?? ''
             ]);
+            // pensar se adicona verificação de admin para alterar o is_admin
 
             $user = User::update($userFromJWT['id'], $fields);
 
@@ -130,12 +139,13 @@ class UserService
                 return ['error' => $authorization['error']];
             }
             $userFromJWT = JWT::verify($authorization);
+            
 
             if (!$userFromJWT) {
                 return ['error' => "Please, login to access this resource."];
             }
-
-            $user = User::delete($userFromJWT['id']);
+            
+          var_dump($user = User::delete($userFromJWT['id'])); //ta vindo o id do jwt
 
             if (!$user) {
                 return ['error' => 'Sorry, we could not delete your account.'];
