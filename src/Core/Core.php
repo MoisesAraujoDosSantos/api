@@ -2,6 +2,8 @@
 
 namespace App\Core;
 
+use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\AuthMiddleware;
 use App\Http\Request;
 use App\Http\Response;
 
@@ -42,10 +44,13 @@ class Core
                 return;
             }
 
+            
             [$controller, $action] = explode("@", $route['action']);
+            AuthMiddleware::handle($action);
+            AdminMiddleware::handle($controller);
             $controller = $prefixController . $controller;
             $extendController = new $controller();
-            $extendController->$action(new Request, new Response, $matches);
+            $extendController->$action(new Request(), new Response(), $matches);
             return;
            }
            
@@ -54,7 +59,7 @@ class Core
         if (!$routeFound) {
             $controller = $prefixController . 'NotFoundController';
             $extendController = new $controller();
-            $extendController->index(new Request, new Response);
+            $extendController->index(new Request(), new Response());
         }
     }
 }

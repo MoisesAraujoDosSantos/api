@@ -39,7 +39,7 @@ class UserService
                 'error' => true,
                 'message' => $e->getMessage()
             ]);
-            exit; 
+            exit;
         } catch (\Exception $e) {
             return ['error' => $e->getMessage()];
         }
@@ -60,7 +60,7 @@ class UserService
 
             if (!$user)
                 return ['error' => 'Sorry, we could not authenticate you.'];
-            return JWT::generate($user);
+            return JWT::generate($user, 30 * 60);
         } catch (\PDOException $e) {
             //depois criar uma classe para pegar os erros
             if ($e->errorInfo[0] === '08006') return ['error' => "Sorry, we could not connect to the database"];
@@ -78,13 +78,14 @@ class UserService
                 return ['unauthorized' => $authorization['error']];
             }
             $userFromJWT = JWT::verify($authorization);
-            if (!$userFromJWT) {
+            if (!$userFromJWT || $userFromJWT === false) {
                 return ['unauthorized' => "Please, login to acess this resource."];
             }
             $user = User::find($userFromJWT['id']);
             if (!$user) {
                 return ['error' => "Sorry, we could not find your account."];
             }
+
             return $user;
         } catch (\PDOException $e) {
             //depois criar uma classe para pegar os erros
@@ -134,18 +135,20 @@ class UserService
 
     public static function delete(mixed $authorization)
     {
+
         try {
             if (isset($authorization['error'])) {
                 return ['error' => $authorization['error']];
             }
+
             $userFromJWT = JWT::verify($authorization);
-            
+
+
 
             if (!$userFromJWT) {
                 return ['error' => "Please, login to access this resource."];
             }
-            
-          var_dump($user = User::delete($userFromJWT['id'])); //ta vindo o id do jwt
+            $user = User::delete($userFromJWT['id']);
 
             if (!$user) {
                 return ['error' => 'Sorry, we could not delete your account.'];

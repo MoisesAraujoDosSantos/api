@@ -45,22 +45,22 @@ class UserController
         
 
         // enviar o cookie com o jwt
-        setcookie(
-            'my-cookie2',
-            $userService,
-            [
-                'expires' => strtotime('+1 day'),
-                'path' => '/',
-                'domain' => '',
-                'secure' => false,
-                'httponly' => true,
-                'samesite' => 'Lax'
-            ]
-        );
+        // setcookie(
+        //     'my-cookie2',
+        //     $userService,
+        //     [
+        //         'expires' => strtotime('+1 day'),
+        //         'path' => '/',
+        //         'domain' => '',
+        //         'secure' => false,
+        //         'httponly' => true,
+        //         'samesite' => 'Lax'
+        //     ]
+        // );
         
         $response::json([
-            'error' => false,
-            'success' => true,
+            // 'error' => false,
+            // 'success' => true,
             'jwt' => $userService 
         ], 200);
 
@@ -68,11 +68,11 @@ class UserController
     }
     public function fetch(Request $request, Response $response)
     {
-        //pegar a info do jwt pelo cookie
 
         $authorization = $request::authorization();
-
+        
         $userService = UserService::fetch($authorization);
+        
 
         if (isset($userService['unauthorized'])) {
 

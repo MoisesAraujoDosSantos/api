@@ -35,7 +35,7 @@ class User extends Database {
         $id = $pdo->lastInsertId();
         
         $update = new UpdateQuery();
-        $update->update('app_user')->set(['is_active'=> true],['id_user' => $id], ["="]);
+        $update->update('app_user')->set(['is_active'=> true],['id' => $id], ["="]);
 
         return $pdo->lastInsertId() > 0 ? true : false;
     }
@@ -60,7 +60,7 @@ class User extends Database {
         }
         return [
             //o nome vindo do banco é o mesmo do que esta em $user[]
-            "id" => $user['id_user'],
+            "id" => $user['id'],
             "name" => $user['name'],
             "email" => $user['email'],
             "is_admin" => $user['is_admin'],
@@ -68,22 +68,22 @@ class User extends Database {
     }
 
     public static function find(int|string $id)
-    {
+    { 
         $pdo = self::connection();
         $select = new SelectQuery();
         $select->select(['name','email'])->from('app_user')
-               ->where(['id_user' => $id], "=");
+               ->where(['id' => $id,'is_active' => true], "=", ["AND"]);
         $stmt = $select->execute($pdo);
 
         return $stmt->fetch(\PDO::FETCH_ASSOC);
     }
 
-    public static function findAll(int|string $id)
+    public static function findAll()
     {
         $pdo = self::connection();
         $select = new SelectQuery();
         $select->select(['*'])->from('app_user')
-               ->where(['id_user' => $id], "=");
+               ->where(['is_active' => true], "=");
 
         $stmt = $select->execute($pdo);
 
@@ -102,8 +102,8 @@ class User extends Database {
                 $fieldsToUpdate[$key] = $value;
             }
         }
-        // var_dump($fieldsToUpdate);
-        $update->update('app_user')->set($fieldsToUpdate, ['id_user' => $id], ["="]);
+        
+        $update->update('app_user')->set($fieldsToUpdate, ['id' => $id], ["="]);
        $stmt = $update->execute($pdo);
 
         return $stmt->rowCount() > 0 ? true : false;
@@ -118,14 +118,13 @@ class User extends Database {
         //verifica se o usuario existe
         $select = new SelectQuery();
         $select->select(['*'])->from('app_user')
-               ->where(['id_user' => $id], "=");
+               ->where(['id' => $id], "=");
         $stmt = $select->execute($pdo);
 
         $user = $stmt->fetch(\PDO::FETCH_ASSOC);
         $update = new UpdateQuery();
         $update->update('app_user')
-        ->set(['cancelled_at' => date('Y-m-d H:i:s'), 'is_active' => false ], ['id_user' => $id], ["="]);
-        var_dump($update->toSql());
+        ->set(['cancelled_at' => date('Y-m-d H:i:s'), 'is_active' => false ], ['id' => $id], ["="]);
         $stmt = $update->execute($pdo);
         
         

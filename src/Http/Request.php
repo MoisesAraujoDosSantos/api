@@ -32,9 +32,10 @@ class Request {
         }
 
        
-        if (isset($_COOKIE['my-cookie2']) && !empty($_COOKIE['my-cookie2'])) {
-            return $_COOKIE['my-cookie2'];
-        }
+        // if (isset($_COOKIE['my-cookie2']) && !empty($_COOKIE['my-cookie2'])) {
+        //     return $_COOKIE['my-cookie2'];
+        // }
+        // var_dump($_COOKIE['my-cookie2']);
 
         return ['error' => 'Sorry, no authorization header provided'];
     }

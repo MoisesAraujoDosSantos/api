@@ -4,12 +4,19 @@ use App\Http\Route;
 
 Route::get('/', 'HomeController@index');
 
-Route::post('/users/create','HomeController@store');
-Route::get('/users', 'HomeController@fetch');
 
-Route::post('/users/login','UserController@login');
-Route::get('/account','UserController@fetch');
 Route::post('/account/create','UserController@store');
-Route::put('/account/update', 'UserController@update');
-Route::delete('/account/delete', 'UserController@remove');
+Route::post('/account/login','UserController@login');
+Route::get('/account','UserController@fetch');
+Route::put('/account', 'UserController@update');
+Route::delete('/account', 'UserController@remove');
 
+Route::get('/admin/users','AdminController@listUsers');
+
+
+// é impossivel revogar um jwt diretamente, pq ele é stateless
+
+// resolvi, no logout vou apagar o jwt e ai vou ter uma rota que sempre que trocar de tela va verificar se o 
+// jwt é valido/existe, e se nao existir manda alguma mensagem para o front redirecionar para a tela de login
+
+// o melhor caminho é o front guardar o jwt no cookie dele e mandar em cada requisição

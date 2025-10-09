@@ -2,21 +2,24 @@
 
 namespace App\Http;
 
-class JWT {
+class JWT
+{
     private static string $secret = "secret-key";
 
-    public static function generate(array $data = [])
+    public static function generate(array $data = [], int $expirationSeconds = 3600)
     {
-       
-        $header = json_encode(['type' => 'JWT', 'alg' => 'H256']);
+        $data['initiate_at'] = time();
+
+        $data['expire_at'] = time() + $expirationSeconds;
+        $header = json_encode(['type' => 'JWT', 'alg' => 'HS256']);
         $payload = json_encode($data);
 
         $base64UrlHeader = self::base64url_encode($header);
         $base64UrlPayload = self::base64url_encode($payload);
-        
+
 
         $signature = self::signature($base64UrlHeader, $base64UrlPayload);
-        
+
         $jwt = $base64UrlHeader . "." . $base64UrlPayload . "." . $signature;
         return $jwt;
     }
@@ -24,20 +27,31 @@ class JWT {
     public static function verify(string $jwt)
     {
         $tokenPartials = explode(".", $jwt);
-        if(count($tokenPartials)!=3)
+        if (count($tokenPartials) != 3)
             return false;
-        
+
         [$header, $payload, $signature] = $tokenPartials;
 
-        if(hash_equals($signature, self::signature($header,$payload)) === false)
+
+        if (hash_equals($signature, self::signature($header, $payload)) === false)
             return false;
 
-        return self::base64url_decode($payload);
+        $payloadData = self::base64url_decode($payload);
+
+
+        
+        if (isset($payloadData['expire_at']) && time() > $payloadData['expire_at']) {
+            return false;
+        }
+
+
+        return $payloadData;
     }
 
 
-    public static function signature(string $header, string $payload) {
-        $signature = hash_hmac('sha256',$header . "." . $payload, self::$secret, true);
+    public static function signature(string $header, string $payload)
+    {
+        $signature = hash_hmac('sha256', $header . "." . $payload, self::$secret, true);
         return self::base64url_encode($signature);
     }
 
