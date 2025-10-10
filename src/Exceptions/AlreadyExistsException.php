@@ -5,23 +5,16 @@ namespace App\Exceptions;
 use Exception;
 
 class AlreadyExistsException extends Exception {
-    protected $message = "";
-    protected $code = 409;
+
+    use TraitException;
+    protected string $message;
+    protected int $code = 409;
 
     public function __construct(string $message)
     {
-        $this->message = $message;
+        $this->init(($message), $this->code);
     }
 
-    public function Message()
-    {
-        return $this->message;
-    }
-
-    public function statusHttp()
-    {
-        return ($this->code);
-    }
 
 
 }

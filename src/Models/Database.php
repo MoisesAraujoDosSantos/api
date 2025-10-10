@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
-class Database {
+class Database
+{
 
     public static function connection()
     {
-        $pdo = new \Pdo("pgsql:host=localhost;port=5432;dbname=anime_database","postgres","@postgres");
+        $connectionString = getenv("DB_DSN");
+        $username = getenv("DB_USERNAME");
+        $password = getenv("DB_PASSWORD");
+        $pdo = new \Pdo($connectionString, $username, $password);
 
         return $pdo;
     }

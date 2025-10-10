@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 use App\Http\JWT;
 use App\Http\Request;
 use App\Http\Response;
+use App\Models\User;
 
 class AdminMiddleware
 {
@@ -17,7 +18,8 @@ class AdminMiddleware
         $authorization = Request::authorization();
 
         $userFromJWT = JWT::verify($authorization);
-        if($userFromJWT['is_admin'] === false){
+        $admin = User::findAdmin($userFromJWT['id']);
+        if($userFromJWT['is_admin'] === false || !$admin) {
             Response::json([
                 'error' => true,
                 'success' => false,

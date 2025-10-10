@@ -67,8 +67,20 @@ class User extends Database {
         ];  
     }
 
+    public static function findAdmin(int|string $id)
+    {
+        $pdo = self::connection();
+        $select = new SelectQuery();
+        $select->select(['name','email','is_admin'])->from('app_user')
+               ->where(['id' => $id,'is_active' => true, 'is_admin' => true], ["AND","AND"]);
+        $stmt = $select->execute($pdo);
+
+        return $stmt->fetch(\PDO::FETCH_ASSOC);
+    }
+
     public static function find(int|string $id)
-    { 
+    {
+        
         $pdo = self::connection();
         $select = new SelectQuery();
         $select->select(['name','email'])->from('app_user')

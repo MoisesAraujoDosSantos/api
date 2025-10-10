@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Exceptions\AlreadyExistsException;
+use App\Exceptions\WrongFormatException;
 use App\Http\JWT;
 use App\Utils\Validator;
 use App\Models\User;
@@ -33,7 +35,7 @@ class UserService
             if ($e->errorInfo[0] === '08006') return ['error' => "Sorry, we could not connect to the database"];
 
             return ['error' => $e->errorInfo];
-        } catch (\App\Exceptions\AlreadyExistsException $e) {
+        } catch (AlreadyExistsException $e) {
             http_response_code($e->statusHttp());
             echo json_encode([
                 'error' => true,
@@ -54,7 +56,7 @@ class UserService
                 'password' =>   $data['password']  ?? '',
                 'is_admin' =>   $data['is_admin']  ?? false
             ]);
-
+            Validator::email(($fields['email']));
 
             $user = User::authentication($fields);
 
@@ -66,7 +68,14 @@ class UserService
             if ($e->errorInfo[0] === '08006') return ['error' => "Sorry, we could not connect to the database"];
 
             return ['error' => $e->errorInfo];
-        } catch (\Exception $e) {
+        } catch (WrongFormatException $e) {
+            http_response_code($e->statusHttp());
+            echo json_encode([
+                'error' => true,
+                'message' => $e->getMessage()
+            ]);
+            exit;
+        }catch (\Exception $e) {
             return ['error' => $e->getMessage()];
         }
     }
@@ -81,6 +90,7 @@ class UserService
             if (!$userFromJWT || $userFromJWT === false) {
                 return ['unauthorized' => "Please, login to acess this resource."];
             }
+            
             $user = User::find($userFromJWT['id']);
             if (!$user) {
                 return ['error' => "Sorry, we could not find your account."];

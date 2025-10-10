@@ -4,10 +4,16 @@ namespace App\Http;
 
 class JWT
 {
-    private static string $secret = "secret-key";
+    private static string $secret;
 
-    public static function generate(array $data = [], int $expirationSeconds = 3600)
+    public static function init()
     {
+        self::$secret =  getenv("JWT_SECRET");
+        return self::$secret;
+    }
+    
+    public static function generate(array $data = [], int $expirationSeconds = 3600)
+    {   
         $data['initiate_at'] = time();
 
         $data['expire_at'] = time() + $expirationSeconds;
@@ -37,13 +43,10 @@ class JWT
             return false;
 
         $payloadData = self::base64url_decode($payload);
-
-
-        
+   
         if (isset($payloadData['expire_at']) && time() > $payloadData['expire_at']) {
             return false;
         }
-
 
         return $payloadData;
     }
@@ -51,7 +54,8 @@ class JWT
 
     public static function signature(string $header, string $payload)
     {
-        $signature = hash_hmac('sha256', $header . "." . $payload, self::$secret, true);
+        $secret = self::init();
+        $signature = hash_hmac('sha256', $header . "." . $payload, $secret, true);
         return self::base64url_encode($signature);
     }
 

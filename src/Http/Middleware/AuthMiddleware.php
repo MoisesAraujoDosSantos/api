@@ -18,8 +18,7 @@ class AuthMiddleware{
     {
         if(!in_array($action,self::$actionsWithoutAuth)){
             $token = $_SERVER['HTTP_AUTHORIZATION'] ?? null;
-            echo "deve fazer autenticação";
-
+            
             if($token === null){
                 Response::json([
                     'error' => true,

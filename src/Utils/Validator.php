@@ -2,6 +2,8 @@
 
 namespace App\Utils;
 
+use App\Exceptions\WrongFormatException;
+
 class Validator {
 
     public static function validate(array $fields)
@@ -13,4 +15,12 @@ class Validator {
             }
         return $fields;
     }
+    public static function email( string $email, string $fieldName = 'email')
+    {
+        if (filter_var(trim($email), FILTER_VALIDATE_EMAIL,FILTER_FLAG_EMAIL_UNICODE) === false) {
+            throw new WrongFormatException("The field {$fieldName} must be a valid email address.");
+        }
+        return true;
+    }
+
 }

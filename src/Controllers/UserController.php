@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Http\Request;
 use App\Http\Response;
 use App\Services\UserService;
+use App\Utils\Validator;
 
 class UserController
 {
@@ -32,9 +33,8 @@ class UserController
     public function login(Request $request, Response $response)
     {
         $body = $request::body();
-
-        $userService = UserService::auth($body);
         
+        $userService = UserService::auth($body);
         if (isset($userService['error']) || $userService === null) {
             return $response::json([
                 'error' => true,
